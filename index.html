@@ -110,10 +110,33 @@ tbody tr:not(.sec):hover td{border-bottom-color:var(--line2)}
 #tip .h{color:var(--muted);font-size:11px;margin-bottom:6px}
 #tip .r{display:flex;justify-content:space-between;gap:14px;margin-top:3px}
 #tip .r span:first-child{color:var(--muted)}
+/* secciones desplegables e iconos */
+tr.sec{cursor:pointer;user-select:none}
+tr.sec:hover td{background:#212121}
+tr.sec .tg{display:inline-flex;align-items:center;gap:8px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:0;cursor:pointer}
+tr.sec .chev{transition:transform .15s;opacity:.6}
+tr.sec.closed .chev{transform:rotate(-90deg)}
+tr.hid{display:none}
+.ic{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
+tr.sec .ic:not(.chev){opacity:.85}
+.pick{position:relative;display:inline-flex;align-items:center}
+.pick .ic{position:absolute;left:10px;color:var(--muted);pointer-events:none}
+.pick select{padding-left:31px}
+.btnobj .ic{margin-right:6px;opacity:.85}
+th.t .ic{margin-right:5px;color:var(--faint)}
 @media (max-width:700px){.wrap{padding:16px}th.m,td.m{min-width:150px}th.t,td.t{left:150px}th.od,td.od{left:242px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="2"/><path d="M3.5 10.5h17M16 15h1.5"/><path d="M6 6.5l9-3 1 3"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4.5v-13L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
 <div class="wrap">
   <header>
     <div>
@@ -122,13 +145,13 @@ tbody tr:not(.sec):hover td{border-bottom-color:var(--line2)}
       <div class="sub" id="sub"></div>
     </div>
     <div class="controls">
-      <select id="month"></select>
+      <label class="pick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cal"/></svg><select id="month" aria-label="Mes"></select></label>
       <div class="seg" id="mode">
         <button data-m="val" class="on">Valor</button>
         <button data-m="dod">vs día anterior</button>
         <button data-m="mom">vs mismo día mes ant.</button>
       </div>
-      <button class="btnobj" id="objbtn" type="button">Objetivos del mes</button>
+      <button class="btnobj" id="objbtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg>Objetivos del mes</button>
     </div>
   </header>
   <div id="aviso" class="aviso" style="display:none"></div>
@@ -147,6 +170,7 @@ tbody tr:not(.sec):hover td{border-bottom-color:var(--line2)}
   <p class="notes">
     <b>Fuentes:</b> facturación y órdenes de Tiendanube (órdenes pagas, <code>order_total_paid</code>); inversión y métricas de Meta Ads y Google Ads; objetivos diarios de facturación y órdenes de la planilla diaria del seller o, si no tiene, el objetivo mensual repartido en partes iguales.
     <b>ACOS</b> = inversión ÷ facturación (más bajo es mejor). El ACOS total usa facturación de Tiendanube y se pinta contra el ACOS límite del mes de la tabla <code>objetivos</code>; el de Meta usa el valor de compra que reporta Meta y el de Google, los ingresos de GA4 (google / cpc).
+    <b>Costo por visita</b>: en Meta, inversión ÷ visitas a la landing; en Google, inversión ÷ sesiones de GA4 google / cpc.
     Tiendanube no expone sesiones: las sesiones salen de GA4, igual que las transacciones e ingresos de Google Ads (google / cpc), porque la plataforma no trae conversiones. GA4 llega con demora, así que hoy esas filas no se pintan.
     Datos en vivo desde Supabase (vista <code id="vistaNombre">mto_status_diario</code>); se actualizan al recargar la página.
   </p>
@@ -249,7 +273,7 @@ async function loadAll(){
 // dir: 1 más es mejor · -1 menos es mejor · 0 volumen neutro · 'obj' contra objetivo
 const div=(a,b)=>(a==null||!b)?null:a/b;
 const METRICS = [
-  {sec:'Tiendanube'},
+  {sec:'Tiendanube', ic:'bag'},
   {id:'fact',  l:'Facturación',      fmt:'$', dir:'obj', v:r=>r.f, obj:r=>r.objF},
   {id:'objF',  l:'Objetivo',         fmt:'$', dir:null, v:r=>r.objF, muted:true, keepFuture:true},
   {id:'cumF',  l:'% cumplimiento',   fmt:'%', dir:'objpct', v:r=>div(r.f,r.objF)},
@@ -260,25 +284,27 @@ const METRICS = [
   {id:'upp',   l:'Unidades por orden', fmt:'d', dir:1, v:r=>div(r.u,r.o)},
   {id:'ses',   l:'Sesiones del sitio', fmt:'n', dir:1, v:r=>r.ses, hint:'GA4', lag:true},
   {id:'cvr',   l:'Tasa de conversión', fmt:'%2', dir:1, v:r=>div(r.o,r.ses), hint:'órdenes / sesiones', lag:true},
-  {sec:'Inversión total'},
+  {sec:'Inversión total', ic:'wallet'},
   {id:'inv',   l:'Inversión Meta + Google', fmt:'$', dir:0, v:r=>r.msp==null?null:(r.msp||0)+(r.gsp||0)},
   {id:'acos',  l:'ACOS',             fmt:'%', dir:-1, lim:true, v:r=>r.f?div((r.msp||0)+(r.gsp||0),r.f):null, hint:'vs límite'},
   {id:'cpp',   l:'Costo por orden', fmt:'$k', dir:-1, v:r=>div((r.msp||0)+(r.gsp||0),r.o)},
-  {sec:'Meta Ads'},
+  {sec:'Meta Ads', ic:'mega'},
   {id:'msp',   l:'Inversión',        fmt:'$', dir:0, v:r=>r.msp},
   {id:'cpm',   l:'CPM',              fmt:'$k', dir:-1, v:r=>div(r.msp*1000,r.mim)},
   {id:'mctr',  l:'CTR',              fmt:'%', dir:1, v:r=>div(r.mck,r.mim)},
   {id:'lpv',   l:'Visitas a la landing', fmt:'n', dir:1, v:r=>r.lpv},
+  {id:'mcpv',  l:'Costo por visita', fmt:'$k', dir:-1, v:r=>div(r.msp,r.lpv), hint:'inversión / visitas'},
   {id:'mpu',   l:'Compras',          fmt:'n', dir:1, v:r=>r.mpu},
   {id:'mcvr',  l:'Tasa de conversión', fmt:'%', dir:1, v:r=>div(r.mpu,r.lpv), hint:'compras / visitas'},
   {id:'mcpa',  l:'Costo por compra', fmt:'$k', dir:-1, v:r=>div(r.msp,r.mpu)},
   {id:'macos', l:'ACOS',             fmt:'%', dir:-1, v:r=>div(r.msp,r.mv), hint:'valor Meta'},
-  {sec:'Google Ads'},
+  {sec:'Google Ads', ic:'search'},
   {id:'gsp',   l:'Inversión',        fmt:'$', dir:0, v:r=>r.gsp},
   {id:'gim',   l:'Impresiones',      fmt:'n', dir:0, v:r=>r.gim},
   {id:'gck',   l:'Clics',            fmt:'n', dir:1, v:r=>r.gck},
   {id:'gctr',  l:'CTR',              fmt:'%', dir:1, v:r=>div(r.gck,r.gim)},
   {id:'gcpc',  l:'CPC',              fmt:'$k', dir:-1, v:r=>div(r.gsp,r.gck)},
+  {id:'gcpv',  l:'Costo por visita', fmt:'$k', dir:-1, v:r=>div(r.gsp,r.gas), hint:'sesiones GA4 google / cpc', lag:true},
   {id:'gat',   l:'Transacciones',    fmt:'n', dir:1, v:r=>r.gat, hint:'GA4', lag:true},
   {id:'gcvr',  l:'Tasa de conversión', fmt:'%2', dir:1, v:r=>div(r.gat,r.gas), hint:'GA4', lag:true},
   {id:'gcpa',  l:'Costo por transacc.', fmt:'$k', dir:-1, v:r=>div(r.gsp,r.gat), hint:'GA4', lag:true},
@@ -327,6 +353,10 @@ function objColor(ratio){ if(ratio==null) return ''; return ratio>=1?goodBad(.35
 
 // ---------- estado ----------
 let months=[], ym=TODAY.slice(0,7), mode='val';
+// secciones plegadas, recordadas en este navegador
+const COLL_KEY='sd_plegadas_'+CONFIG.prefijo;
+const COLL=new Set((()=>{try{const a=JSON.parse(localStorage.getItem(COLL_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}})());
+const icon=(id,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const sel=document.getElementById('month');
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function initMonths(){
@@ -423,14 +453,16 @@ function render(scroll=true){
 
   // tabla
   const wd=['Do','Lu','Ma','Mi','Ju','Vi','Sá'];
-  let h='<thead><tr><th class="m">Métrica</th><th class="t">'+(isCur?'Mes a hoy':'Mes')+'</th><th class="od">Obj. diario</th>';
+  let h='<thead><tr><th class="m">Métrica</th><th class="t">'+icon('cal')+(isCur?'Mes a hoy':'Mes')+'</th><th class="od">Obj. diario</th>';
   days.forEach(k=>{const d=new Date(k+'T12:00');const we=d.getDay()===0||d.getDay()===6;
     h+=`<th class="${we?'we ':''}${k===TODAY?'today':''}">${k===TODAY?'Hoy '+hora:wd[d.getDay()]}<span class="dn">${d.getDate()}</span></th>`;});
   h+='</tr></thead><tbody>';
+  let secAct=null;
   METRICS.forEach(m=>{
-    if(m.sec){h+=`<tr class="sec"><td class="m">${m.sec}</td><td class="t"></td><td class="od"></td><td colspan="${dim}"></td></tr>`;return;}
+    if(m.sec){secAct=m.sec;const cerr=COLL.has(m.sec);
+      h+=`<tr class="sec${cerr?' closed':''}" data-sec="${m.sec}"><td class="m"><button type="button" class="tg" aria-expanded="${!cerr}">${icon('chev','chev')}${m.ic?icon(m.ic):''}${m.sec}</button></td><td class="t"></td><td class="od"></td><td colspan="${dim}"></td></tr>`;return;}
     const tv=m.v(m.lag?mtdGa4:mtd);
-    h+=`<tr class="${m.muted?'muted':''}${m.sub?' sub':''}"><td class="m">${m.l}${m.hint?`<small>${m.hint}</small>`:''}</td><td class="t">${fmt(tv,m.fmt)}</td><td class="od">${m.muted||m.id==='cumF'?'':fmt(objDiario(m,ym,dim,objMes,isCur),m.fmt)}</td>`;
+    h+=`<tr data-in="${secAct}" class="${m.muted?'muted':''}${m.sub?' sub':''}${COLL.has(secAct)?' hid':''}"><td class="m">${m.l}${m.hint?`<small>${m.hint}</small>`:''}</td><td class="t">${fmt(tv,m.fmt)}</td><td class="od">${m.muted||m.id==='cumF'?'':fmt(objDiario(m,ym,dim,objMes,isCur),m.fmt)}</td>`;
     days.forEach(k=>{
       const v=val(m,k);
       const ck=mode==='dod'?shift(k,-1):mode==='mom'?sameDayPrevMonth(k):null;
@@ -461,6 +493,17 @@ const mirror=(from,to)=>()=>{if(to.scrollLeft!==from.scrollLeft)to.scrollLeft=fr
 sc.addEventListener('scroll',mirror(sc,top_));
 top_.addEventListener('scroll',mirror(top_,sc));
 addEventListener('resize',syncTopScroll);
+
+// ---------- plegar / desplegar secciones ----------
+document.getElementById('tbl').addEventListener('click',e=>{
+  const tr=e.target.closest('tr.sec');if(!tr)return;
+  const s=tr.dataset.sec,cerr=!COLL.has(s);
+  cerr?COLL.add(s):COLL.delete(s);
+  try{localStorage.setItem(COLL_KEY,JSON.stringify([...COLL]));}catch(err){}
+  tr.classList.toggle('closed',cerr);tr.querySelector('.tg').setAttribute('aria-expanded',String(!cerr));
+  document.querySelectorAll('#tbl tr[data-in]').forEach(r=>{if(r.dataset.in===s)r.classList.toggle('hid',cerr);});
+  syncTopScroll();
+});
 
 // ---------- tooltip ----------
 const tip=document.getElementById('tip');
