@@ -118,7 +118,6 @@ tr.sec .chev{transition:transform .15s;opacity:.6}
 tr.sec.closed .chev{transform:rotate(-90deg)}
 tr.hid{display:none}
 .ic{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
-tr.sec .ic:not(.chev){opacity:.85}
 .pick{position:relative;display:inline-flex;align-items:center}
 .pick .ic{position:absolute;left:10px;color:var(--muted);pointer-events:none}
 .pick select{padding-left:31px}
@@ -131,10 +130,6 @@ th.t .ic{margin-right:5px;color:var(--faint)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
-  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
-  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="2"/><path d="M3.5 10.5h17M16 15h1.5"/><path d="M6 6.5l9-3 1 3"/></symbol>
-  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4.5v-13L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 </svg>
 <div class="wrap">
@@ -273,7 +268,7 @@ async function loadAll(){
 // dir: 1 más es mejor · -1 menos es mejor · 0 volumen neutro · 'obj' contra objetivo
 const div=(a,b)=>(a==null||!b)?null:a/b;
 const METRICS = [
-  {sec:'Tiendanube', ic:'bag'},
+  {sec:'Tiendanube'},
   {id:'fact',  l:'Facturación',      fmt:'$', dir:'obj', v:r=>r.f, obj:r=>r.objF},
   {id:'objF',  l:'Objetivo',         fmt:'$', dir:null, v:r=>r.objF, muted:true, keepFuture:true},
   {id:'cumF',  l:'% cumplimiento',   fmt:'%', dir:'objpct', v:r=>div(r.f,r.objF)},
@@ -284,11 +279,11 @@ const METRICS = [
   {id:'upp',   l:'Unidades por orden', fmt:'d', dir:1, v:r=>div(r.u,r.o)},
   {id:'ses',   l:'Sesiones del sitio', fmt:'n', dir:1, v:r=>r.ses, hint:'GA4', lag:true},
   {id:'cvr',   l:'Tasa de conversión', fmt:'%2', dir:1, v:r=>div(r.o,r.ses), hint:'órdenes / sesiones', lag:true},
-  {sec:'Inversión total', ic:'wallet'},
+  {sec:'Inversión total'},
   {id:'inv',   l:'Inversión Meta + Google', fmt:'$', dir:0, v:r=>r.msp==null?null:(r.msp||0)+(r.gsp||0)},
   {id:'acos',  l:'ACOS',             fmt:'%', dir:-1, lim:true, v:r=>r.f?div((r.msp||0)+(r.gsp||0),r.f):null, hint:'vs límite'},
   {id:'cpp',   l:'Costo por orden', fmt:'$k', dir:-1, v:r=>div((r.msp||0)+(r.gsp||0),r.o)},
-  {sec:'Meta Ads', ic:'mega'},
+  {sec:'Meta Ads'},
   {id:'msp',   l:'Inversión',        fmt:'$', dir:0, v:r=>r.msp},
   {id:'cpm',   l:'CPM',              fmt:'$k', dir:-1, v:r=>div(r.msp*1000,r.mim)},
   {id:'mctr',  l:'CTR',              fmt:'%', dir:1, v:r=>div(r.mck,r.mim)},
@@ -298,7 +293,7 @@ const METRICS = [
   {id:'mcvr',  l:'Tasa de conversión', fmt:'%', dir:1, v:r=>div(r.mpu,r.lpv), hint:'compras / visitas'},
   {id:'mcpa',  l:'Costo por compra', fmt:'$k', dir:-1, v:r=>div(r.msp,r.mpu)},
   {id:'macos', l:'ACOS',             fmt:'%', dir:-1, v:r=>div(r.msp,r.mv), hint:'valor Meta'},
-  {sec:'Google Ads', ic:'search'},
+  {sec:'Google Ads'},
   {id:'gsp',   l:'Inversión',        fmt:'$', dir:0, v:r=>r.gsp},
   {id:'gim',   l:'Impresiones',      fmt:'n', dir:0, v:r=>r.gim},
   {id:'gck',   l:'Clics',            fmt:'n', dir:1, v:r=>r.gck},
@@ -460,7 +455,7 @@ function render(scroll=true){
   let secAct=null;
   METRICS.forEach(m=>{
     if(m.sec){secAct=m.sec;const cerr=COLL.has(m.sec);
-      h+=`<tr class="sec${cerr?' closed':''}" data-sec="${m.sec}"><td class="m"><button type="button" class="tg" aria-expanded="${!cerr}">${icon('chev','chev')}${m.ic?icon(m.ic):''}${m.sec}</button></td><td class="t"></td><td class="od"></td><td colspan="${dim}"></td></tr>`;return;}
+      h+=`<tr class="sec${cerr?' closed':''}" data-sec="${m.sec}"><td class="m"><button type="button" class="tg" aria-expanded="${!cerr}">${icon('chev','chev')}${m.sec}</button></td><td class="t"></td><td class="od"></td><td colspan="${dim}"></td></tr>`;return;}
     const tv=m.v(m.lag?mtdGa4:mtd);
     h+=`<tr data-in="${secAct}" class="${m.muted?'muted':''}${m.sub?' sub':''}${COLL.has(secAct)?' hid':''}"><td class="m">${m.l}${m.hint?`<small>${m.hint}</small>`:''}</td><td class="t">${fmt(tv,m.fmt)}</td><td class="od">${m.muted||m.id==='cumF'?'':fmt(objDiario(m,ym,dim,objMes,isCur),m.fmt)}</td>`;
     days.forEach(k=>{
